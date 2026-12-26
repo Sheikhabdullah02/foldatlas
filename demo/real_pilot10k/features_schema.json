@@ -1,0 +1,299 @@
+[
+  {
+    "name": "n_vertices",
+    "dtype": "float64 (integer-valued)",
+    "definition": "V",
+    "relevance": "pattern size",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "n_edges",
+    "dtype": "float64 (integer-valued)",
+    "definition": "E (creases)",
+    "relevance": "pattern size",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "mean_degree",
+    "dtype": "float64",
+    "definition": "2E/V",
+    "relevance": "crease density per vertex",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "max_degree",
+    "dtype": "float64 (integer-valued)",
+    "definition": "max_v deg(v)",
+    "relevance": "most complex vertex",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "frac_deg4",
+    "dtype": "float64",
+    "definition": "fraction of vertices with degree 4",
+    "relevance": "degree-4 vertices are the classic rigid-foldable vertex type",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "edge_len_mean",
+    "dtype": "float64",
+    "definition": "mean crease length (normalised coords)",
+    "relevance": "crease scale",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "edge_len_std",
+    "dtype": "float64",
+    "definition": "std of crease length",
+    "relevance": "crease length spread",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "edge_len_min",
+    "dtype": "float64",
+    "definition": "min crease length",
+    "relevance": "smallest feature; tiny creases are hard to fold",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "edge_len_max",
+    "dtype": "float64",
+    "definition": "max crease length",
+    "relevance": "largest crease",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "bbox_aspect",
+    "dtype": "float64",
+    "definition": "min(width,height)/max(width,height), 0 if degenerate",
+    "relevance": "sheet shape",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "mean_radius",
+    "dtype": "float64",
+    "definition": "mean |v| from centroid",
+    "relevance": "spatial spread",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "min_degree",
+    "dtype": "float64 (integer-valued)",
+    "definition": "min_v deg(v)",
+    "relevance": "boundary/leaf vertices have low degree",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "degree_var",
+    "dtype": "float64",
+    "definition": "variance of deg(v)",
+    "relevance": "vertex-type irregularity",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "frac_deg1",
+    "dtype": "float64",
+    "definition": "fraction of degree-1 vertices",
+    "relevance": "crease ends on the boundary or dangling",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "frac_deg3",
+    "dtype": "float64",
+    "definition": "fraction of degree-3 vertices",
+    "relevance": "degree-3 vertices cannot fold flat; may matter for rigidity",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "frac_deg_ge5",
+    "dtype": "float64",
+    "definition": "fraction of vertices with degree >= 5",
+    "relevance": "high-degree vertices",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "n_components",
+    "dtype": "float64 (integer-valued)",
+    "definition": "connected components of the crease graph",
+    "relevance": "connectivity",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "density",
+    "dtype": "float64",
+    "definition": "2E / (V(V-1)), 0 if V<2",
+    "relevance": "graph density",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "cycle_rank",
+    "dtype": "float64 (integer-valued)",
+    "definition": "E - V + C (independent cycles); faces of a planar crease graph",
+    "relevance": "number of enclosed facets",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "n_triangles",
+    "dtype": "float64 (integer-valued)",
+    "definition": "number of 3-cycles = trace(A^3)/6",
+    "relevance": "triangulated regions",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "avg_shortest_path",
+    "dtype": "float64",
+    "definition": "mean hop distance over connected vertex pairs, 0 if none",
+    "relevance": "graph compactness",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "diameter",
+    "dtype": "float64",
+    "definition": "max finite hop distance",
+    "relevance": "longest crease chain",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "bbox_width",
+    "dtype": "float64",
+    "definition": "x extent (normalised coords)",
+    "relevance": "sheet shape",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "bbox_height",
+    "dtype": "float64",
+    "definition": "y extent (normalised coords)",
+    "relevance": "sheet shape",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "centroid_offset",
+    "dtype": "float64",
+    "definition": "|vertex centroid - bbox centre|",
+    "relevance": "spatial asymmetry",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "max_radius",
+    "dtype": "float64",
+    "definition": "max |v| from centroid",
+    "relevance": "spatial spread",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "radius_std",
+    "dtype": "float64",
+    "definition": "std of |v|",
+    "relevance": "radial uniformity",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "hull_fill",
+    "dtype": "float64",
+    "definition": "convex-hull area / bbox area, 0 if degenerate",
+    "relevance": "compactness of the vertex cloud",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "edge_len_cv",
+    "dtype": "float64",
+    "definition": "edge_len_std / edge_len_mean",
+    "relevance": "scale-free geometric irregularity",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "sector_angle_min",
+    "dtype": "float64",
+    "definition": "min angle between consecutive creases around a vertex (rad)",
+    "relevance": "sharp sectors are hard to fold",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "sector_angle_std",
+    "dtype": "float64",
+    "definition": "std of all sector angles (rad)",
+    "relevance": "angular irregularity",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "n_deg4_interior",
+    "dtype": "float64 (integer-valued)",
+    "definition": "degree-4 vertices whose largest sector < pi (likely interior)",
+    "relevance": "count backing the next feature",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  },
+  {
+    "name": "kawasaki_residual_mean",
+    "dtype": "float64",
+    "definition": "mean |a1-a2+a3-a4| over interior degree-4 vertices, 0 if none",
+    "relevance": "0 means Kawasaki flat-foldability condition holds; dataset is rigid-foldable, not necessarily flat-foldable",
+    "invariance": "translation, uniform scale, vertex order",
+    "missing_value": "0.0 when undefined (see definition)",
+    "normalisation": "counts: consider log1p; others already scale-free; standardise per training split only"
+  }
+]

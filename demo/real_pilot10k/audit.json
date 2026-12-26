@@ -1,0 +1,153 @@
+{
+  "data_kind": "source file (see source)",
+  "source": "data/dataset.hdf5",
+  "source_info": {
+    "name": "data/dataset.hdf5",
+    "type": "File",
+    "path": "data\\dataset.hdf5",
+    "size_bytes": 7838882136,
+    "mtime": 1796908897.133808
+  },
+  "schema": {
+    "vertices_key": "vertex_coords",
+    "edges_key": "edge_lists",
+    "n_vertices_key": null,
+    "n_edges_key": null,
+    "edge_pad_value": -1,
+    "max_vertices": 23,
+    "layout": "grouped",
+    "vertex_offsets_key": "vertex_offsets",
+    "edge_offsets_key": "edge_offsets",
+    "group_size": 20000
+  },
+  "seed": 42,
+  "chunk": 2048,
+  "config": {
+    "n": 10000,
+    "seed": 42,
+    "chunk": 2048,
+    "render_checks": 200,
+    "fractions": [
+      0.8,
+      0.1,
+      0.1
+    ],
+    "group_by": "structure",
+    "drop_duplicates": true,
+    "verify_isomorphism": true,
+    "decimals": 6,
+    "previews": 20,
+    "schema": {
+      "vertices_key": "vertex_coords",
+      "edges_key": "edge_lists",
+      "n_vertices_key": null,
+      "n_edges_key": null,
+      "edge_pad_value": -1,
+      "max_vertices": 23,
+      "layout": "grouped",
+      "vertex_offsets_key": "vertex_offsets",
+      "edge_offsets_key": "edge_offsets",
+      "group_size": 20000
+    },
+    "source": "data/dataset.hdf5",
+    "total_in_source": 8000000
+  },
+  "total_in_source": 8000000,
+  "sampled": 10000,
+  "kept": 10000,
+  "excluded": 0,
+  "excluded_invalid": 0,
+  "excluded_duplicate": 0,
+  "exact_duplicates": 0,
+  "duplicate_counts": {
+    "structural_equivalent": 5945,
+    "wl_hash_shared_not_isomorphic": 1
+  },
+  "issue_counts": {},
+  "issue_severity": {},
+  "render_checked": 200,
+  "render_failed": 0,
+  "render_check_note": "matplotlib render verified for the first 200 otherwise-valid patterns; all patterns get the cheap geometric renderability checks",
+  "split_counts": {
+    "train": 8000,
+    "val": 1000,
+    "test": 1000
+  },
+  "structural_groups_per_split": {
+    "train": 2165,
+    "val": 945,
+    "test": 945
+  },
+  "split_report": {
+    "samples": {
+      "train": 8000,
+      "val": 1000,
+      "test": 1000
+    },
+    "groups": {
+      "train": 2165,
+      "val": 945,
+      "test": 945
+    },
+    "achieved_fractions": {
+      "train": 0.8,
+      "val": 0.1,
+      "test": 0.1
+    },
+    "target_fractions": {
+      "train": 0.8,
+      "val": 0.1,
+      "test": 0.1
+    },
+    "n_groups": 4055,
+    "largest_group_size": 71,
+    "leaked_groups": [],
+    "leakage_free": true,
+    "warnings": [],
+    "raw_hash_in_multiple_splits": 0,
+    "exact_hash_in_multiple_splits": 0
+  },
+  "grouping": {
+    "group_by": "structure",
+    "verified_isomorphism": true,
+    "isomorphism_classes": 4055,
+    "vf2_calls": 5946,
+    "wl_collisions_resolved": 1
+  },
+  "n_vertices": {
+    "min": 21,
+    "max": 23,
+    "mean": 22.2037
+  },
+  "io": {
+    "rows_requested": 10000,
+    "rows_read": 10000,
+    "slabs": 5,
+    "read_errors": 0
+  },
+  "timing_s": {
+    "features": 38.2524,
+    "hash": 2.9211,
+    "read": 24.1293,
+    "render_check": 8.4471,
+    "sampling": 0.0304,
+    "split": 0.1385,
+    "structural_grouping": 40.9052,
+    "validate": 20.4726,
+    "write": 0.1192,
+    "previews": 11.3514
+  },
+  "peak_rss_mb": 264.9,
+  "software": {
+    "origami": "0.2.0",
+    "python": "3.10.0",
+    "numpy": "2.2.6",
+    "h5py": "3.16.0",
+    "matplotlib": "3.10.9",
+    "networkx": "3.4.2",
+    "platform": "Windows-10-10.0.19045-SP0"
+  },
+  "licence": "Origami Crease Pattern Dataset, N. Hochuli & T. Stankovic, ETH Zurich (2025), doi:10.3929/ethz-b-000743348, CC BY 4.0 - cite when using the data",
+  "runtime_s": 148.2,
+  "output_digest": "81dce0fd2d8c84d33b4751016c03f7dcc8a4db303c8d833dd30aeb0d2f8d11e0"
+}

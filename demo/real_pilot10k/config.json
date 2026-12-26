@@ -1,0 +1,30 @@
+{
+  "n": 10000,
+  "seed": 42,
+  "chunk": 2048,
+  "render_checks": 200,
+  "fractions": [
+    0.8,
+    0.1,
+    0.1
+  ],
+  "group_by": "structure",
+  "drop_duplicates": true,
+  "verify_isomorphism": true,
+  "decimals": 6,
+  "previews": 20,
+  "schema": {
+    "vertices_key": "vertex_coords",
+    "edges_key": "edge_lists",
+    "n_vertices_key": null,
+    "n_edges_key": null,
+    "edge_pad_value": -1,
+    "max_vertices": 23,
+    "layout": "grouped",
+    "vertex_offsets_key": "vertex_offsets",
+    "edge_offsets_key": "edge_offsets",
+    "group_size": 20000
+  },
+  "source": "data/dataset.hdf5",
+  "total_in_source": 8000000
+}

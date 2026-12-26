@@ -1,0 +1,7 @@
+runs/
+__pycache__/
+*.pyc
+.pytest_cache/
+benchmarks/bench_run/
+benchmarks/*.h5
+data/

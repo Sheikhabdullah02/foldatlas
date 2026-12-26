@@ -1,0 +1,20 @@
+INFO origami.pipeline: kept 100000 / 100000 sampled (0 invalid, 0 duplicates)
+{
+  "data_kind": "source file (see source)",
+  "sampled": 100000,
+  "kept": 100000,
+  "excluded_invalid": 0,
+  "excluded_duplicate": 0,
+  "duplicate_counts": {
+    "structural_equivalent": 84117,
+    "wl_hash_shared_not_isomorphic": 4
+  },
+  "split_counts": {
+    "train": 80000,
+    "val": 10000,
+    "test": 10000
+  },
+  "runtime_s": 1462.0,
+  "output_digest": "8b38c6aad58321148b26b3fdf6898c25fd4506e82619ff4dd62599e5af56f039"
+}
+Full report: runs\real_sample100k\audit.json

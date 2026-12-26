@@ -1,0 +1,80 @@
+{
+  "data_kind": "source file (see config)",
+  "config": {
+    "decimals": 6,
+    "schema": {
+      "edge_offsets_key": "edge_offsets",
+      "edge_pad_value": -1,
+      "edges_key": "edge_lists",
+      "group_size": 20000,
+      "layout": "grouped",
+      "max_vertices": 23,
+      "n_edges_key": null,
+      "n_vertices_key": null,
+      "vertex_offsets_key": "vertex_offsets",
+      "vertices_key": "vertex_coords"
+    },
+    "shard_size": 20000,
+    "start": 0,
+    "stop": 100000,
+    "total_in_source": 8000000,
+    "verify_isomorphism": true
+  },
+  "seed": 42,
+  "records": 100000,
+  "status_counts": {
+    "kept": 100000,
+    "excluded_invalid": 0,
+    "excluded_duplicate": 0
+  },
+  "duplicate_counts": {
+    "exact_geometric": 0,
+    "translation_scale_geometric": 0,
+    "rotation_reflection_geometric": 0,
+    "near_geometric": 0
+  },
+  "issue_counts": {
+    "tiny_sector_angle": 225
+  },
+  "isomorphism_classes": 15860,
+  "wl_collisions_resolved": 2,
+  "split_report": {
+    "samples": {
+      "train": 80000,
+      "val": 10000,
+      "test": 10000
+    },
+    "groups": {
+      "train": 6352,
+      "val": 4754,
+      "test": 4754
+    },
+    "achieved_fractions": {
+      "train": 0.8,
+      "val": 0.1,
+      "test": 0.1
+    },
+    "target_fractions": {
+      "train": 0.8,
+      "val": 0.1,
+      "test": 0.1
+    },
+    "n_groups": 15860,
+    "largest_group_size": 756,
+    "leaked_groups": [],
+    "leakage_free": true,
+    "warnings": []
+  },
+  "processing_seconds": 1248.2,
+  "peak_rss_mb_finalise": 306.4,
+  "software": {
+    "origami": "0.2.0",
+    "python": "3.10.0",
+    "numpy": "2.2.6",
+    "h5py": "3.16.0",
+    "matplotlib": "3.10.9",
+    "networkx": "3.4.2",
+    "platform": "Windows-10-10.0.19045-SP0"
+  },
+  "licence": "Origami Crease Pattern Dataset, N. Hochuli & T. Stankovic, ETH Zurich (2025), doi:10.3929/ethz-b-000743348, CC BY 4.0 - cite when using the data"
+}

@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Origami Explorer: crease patterns, validation and splits</title>
+<meta name="description" content="Browse crease patterns from an origami data-pipeline run, with colour modes, features, validation reports and split statistics.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E6E8C'/%3E%3Cpath d='M6 6h20v20H6zM6 6l20 20M26 6 16 16' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* Direction: "drafting sheet". Patterns sit on white paper tiles like printed crease diagrams;
+   the chrome is quiet graphite with one steel-blue accent. Colour inside a pattern only ever
+   encodes a measured quantity, always with a legend. */
+:root{
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fs-1:.875rem;--fs-2:1rem;--fs-3:1.125rem;--fs-4:1.5rem;--fs-5:1.875rem;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;
+  --r-1:4px;--r-2:8px;--r-3:12px;--dur:160ms;--ease:cubic-bezier(.2,.7,.3,1);
+  --bg:#EFF1F2;--surface:#FFFFFF;--surface-2:#E3E7EA;--ink:#1F2329;--ink-2:#4D5560;--line:#C8CFD5;
+  --accent:#0E6E8C;--accent-ink:#FFFFFF;--accent-soft:#DDEEF3;--paper:#FFFFFF;--crease:#1F2329;--vertex:#1F2329;
+  --ok:#1D6B45;--ok-soft:#DFF0E6;--warn:#7E4B00;--warn-soft:#FAEBD3;--error:#A3292C;--error-soft:#F8E0E0;--info:#2A5A84;--info-soft:#E2ECF6;
+  --synth:#7E4B00;--synth-soft:#FAEBD3;--focus:#B86E00;--shadow:0 1px 2px rgba(31,35,41,.08);
+}
+:root[data-theme="dark"]{
+  --bg:#121417;--surface:#1A1D22;--surface-2:#24282F;--ink:#E6E9ED;--ink-2:#A9B1BC;--line:#353B44;
+  --accent:#6CC4DE;--accent-ink:#06222B;--accent-soft:#16323C;--paper:#1F2329;--crease:#E6E9ED;--vertex:#E6E9ED;
+  --ok:#7FD1A6;--ok-soft:#173126;--warn:#EDB869;--warn-soft:#33270F;--error:#F29A9C;--error-soft:#3A1C1D;--info:#9CC3E6;--info-soft:#1B2834;
+  --synth:#EDB869;--synth-soft:#33270F;--focus:#EDB869;--shadow:none;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121417;--surface:#1A1D22;--surface-2:#24282F;--ink:#E6E9ED;--ink-2:#A9B1BC;--line:#353B44;
+  --accent:#6CC4DE;--accent-ink:#06222B;--accent-soft:#16323C;--paper:#1F2329;--crease:#E6E9ED;--vertex:#E6E9ED;
+  --ok:#7FD1A6;--ok-soft:#173126;--warn:#EDB869;--warn-soft:#33270F;--error:#F29A9C;--error-soft:#3A1C1D;--info:#9CC3E6;--info-soft:#1B2834;
+  --synth:#EDB869;--synth-soft:#33270F;--focus:#EDB869;--shadow:none;
+}}
+*{box-sizing:border-box}
+body{margin:0;font:400 var(--fs-2)/1.5 var(--font);color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:var(--sp-2);top:-100px;background:var(--surface);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-1);z-index:5}
+.skip:focus{top:var(--sp-2)}
+.icon{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:80rem;margin:0 auto;padding:0 var(--sp-4)}
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;padding-top:var(--sp-3);padding-bottom:var(--sp-3)}
+.brand{display:flex;align-items:center;gap:var(--sp-2);margin-right:auto}
+.brand h1{font-size:var(--fs-3);margin:0;font-weight:700}
+.mark{width:32px;height:32px;border-radius:var(--r-1);background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+label.inline{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-1);font-weight:600}
+select,input[type=text],input[type=number]{font:400 var(--fs-2)/1.3 var(--font);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);min-height:44px;padding:0 var(--sp-3)}
+input[aria-invalid="true"]{border-color:var(--error)}
+.btn{font:600 var(--fs-1)/1 var(--font);min-height:44px;padding:0 var(--sp-4);border-radius:var(--r-2);border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);cursor:pointer;transition:background var(--dur) var(--ease)}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{background:var(--surface-2)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;filter:none}
+.btn-icon{width:44px;padding:0}
+
+.banner{display:flex;gap:var(--sp-3);align-items:flex-start;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-2);margin:var(--sp-4) 0 0;border:1px solid var(--line);background:var(--surface)}
+.banner.synth{background:var(--synth-soft);border-color:var(--synth)}
+.banner.synth .icon{color:var(--synth)}
+.banner b{display:block}
+.banner p{margin:0;color:var(--ink-2);font-size:var(--fs-1);max-width:90ch}
+
+[role=tablist]{display:flex;gap:var(--sp-1);border-bottom:1px solid var(--line);margin-top:var(--sp-4);overflow-x:auto}
+[role=tab]{font:600 var(--fs-1)/1 var(--font);color:var(--ink-2);background:none;border:0;border-bottom:3px solid transparent;min-height:48px;padding:0 var(--sp-4);cursor:pointer;white-space:nowrap}
+[role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+[role=tab]:hover{color:var(--ink)}
+[role=tabpanel]{padding:var(--sp-5) 0 var(--sp-7)}
+[role=tabpanel]:focus{outline:none}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-5);align-items:flex-end;margin-bottom:var(--sp-4)}
+fieldset.seg{border:1px solid var(--line);border-radius:var(--r-2);padding:2px;margin:0;display:inline-flex;background:var(--surface-2)}
+fieldset.seg legend{font-size:var(--fs-1);font-weight:600;padding:0;margin-bottom:var(--sp-1);float:left;width:100%}
+.segwrap{display:flex;flex-direction:column;gap:var(--sp-1)}
+.segwrap>span{font-size:var(--fs-1);font-weight:600}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{min-height:40px;min-width:44px;padding:0 var(--sp-3);display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-size:var(--fs-1);font-weight:600;color:var(--ink-2);cursor:pointer}
+.seg input:checked+label{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.seg input:focus-visible+label{outline:3px solid var(--focus)}
+.legend{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-1);color:var(--ink-2);min-height:44px;flex-wrap:wrap}
+.ramp{width:140px;height:10px;border-radius:5px;border:1px solid var(--line)}
+.swatch{display:inline-flex;align-items:center;gap:4px}
+.swatch i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.note{font-size:var(--fs-1);color:var(--ink-2);margin:0 0 var(--sp-4);max-width:90ch}
+
+.layout{display:grid;gap:var(--sp-5);grid-template-columns:1fr}
+@media (min-width:1024px){.layout{grid-template-columns:minmax(0,1fr) 24rem}}
+.tiles{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-3);grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+.tile{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);padding:var(--sp-2);cursor:pointer;color:var(--ink);text-align:left;font:inherit;display:block}
+.tile:hover{border-color:var(--accent)}
+.tile[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.tile svg{display:block;width:100%;aspect-ratio:1;background:var(--paper);border-radius:var(--r-1)}
+.tile .cap{display:flex;justify-content:space-between;gap:var(--sp-1);font-size:.8125rem;margin-top:var(--sp-1)}
+.tile .cap span:last-child{color:var(--ink-2)}
+.pager{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-4);flex-wrap:wrap}
+.pager span{font-size:var(--fs-1);color:var(--ink-2)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);padding:var(--sp-4);box-shadow:var(--shadow);align-self:start}
+@media (min-width:1024px){.panel{position:sticky;top:var(--sp-4);max-height:calc(100vh - 2*var(--sp-4));overflow:auto}}
+.panel h2{font-size:var(--fs-3);margin:0 0 var(--sp-3)}
+.panel h3{font-size:var(--fs-1);margin:var(--sp-4) 0 var(--sp-2);color:var(--ink-2)}
+.big{width:100%;aspect-ratio:1;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-2);display:block}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px var(--sp-4);margin:var(--sp-3) 0 0;font-size:var(--fs-1)}
+dl.kv dt{color:var(--ink-2)}dl.kv dd{margin:0}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:.8125rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface-2)}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}.badge.warn{background:var(--warn-soft);color:var(--warn)}.badge.err{background:var(--error-soft);color:var(--error)}
+.badge .icon{width:14px;height:14px}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-1)}
+th,td{text-align:left;padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink-2);font-weight:600}
+td.num,th.num{text-align:right}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface)}
+.feat td:first-child{white-space:nowrap}
+.stats{display:grid;gap:var(--sp-3);grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:var(--sp-5)}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);padding:var(--sp-3) var(--sp-4)}
+.stat b{display:block;font-size:var(--fs-4);line-height:1.2}
+.stat span{font-size:var(--fs-1);color:var(--ink-2)}
+section.block{margin-bottom:var(--sp-6)}
+section.block>h2{font-size:var(--fs-3);margin:0 0 var(--sp-3)}
+.bar{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden;min-width:80px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--accent)}
+.figs{display:grid;gap:var(--sp-4);grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);padding:var(--sp-3)}
+figure img{width:100%;height:auto;display:block;background:#fff;border-radius:var(--r-1)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:var(--fs-1);color:var(--accent)}
+figcaption{font-size:var(--fs-1);color:var(--ink-2);margin-top:var(--sp-2)}
+.form{display:grid;gap:var(--sp-4);max-width:48rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);padding:var(--sp-5)}
+.field{display:grid;gap:var(--sp-1)}
+.field label{font-weight:600;font-size:var(--fs-1)}
+.field input,.field select{width:100%;min-width:0;max-width:100%}.form{min-width:0}.form code{overflow-wrap:anywhere}
+.field .help{font-size:var(--fs-1);color:var(--ink-2)}
+.field .help.bad{color:var(--error);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.row2{display:grid;gap:var(--sp-4);grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.msg{padding:var(--sp-3) var(--sp-4);border-radius:var(--r-2);font-size:var(--fs-1)}
+.msg.ok{background:var(--ok-soft)}.msg.err{background:var(--error-soft)}.msg.info{background:var(--info-soft)}
+.empty{padding:var(--sp-5);border:1px dashed var(--line);border-radius:var(--r-3);color:var(--ink-2)}
+.skel{background:linear-gradient(90deg,var(--surface-2),var(--line),var(--surface-2));background-size:200% 100%;animation:sh 1.2s linear infinite;border-radius:var(--r-2)}
+@keyframes sh{to{background-position:-200% 0}}
+footer{border-top:1px solid var(--line);padding:var(--sp-4) 0;font-size:var(--fs-1);color:var(--ink-2)}
+@media (max-width:600px){header .wrap>label.inline{width:100%}header select{flex:1;min-width:0}.tiles{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<a class="skip" href="#tabs">Skip to the explorer</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+ <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+ <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+</svg>
+<header><div class="wrap">
+  <div class="brand"><span class="mark"><svg class="icon"><use href="#i-grid"/></svg></span><h1>Origami Explorer</h1></div>
+  <label class="inline" for="runSel">Run <select id="runSel"><option>Loading…</option></select></label>
+  <button class="btn btn-ghost btn-icon" id="theme" type="button" aria-label="Switch to dark theme" title="Switch theme"><svg class="icon"><use href="#i-moon"/></svg></button>
+</div></header>
+
+<main class="wrap" id="main">
+  <div id="banner" class="banner" role="status"></div>
+  <div role="tablist" id="tabs" aria-label="Explorer sections">
+    <button role="tab" id="t-pat" aria-controls="p-pat" aria-selected="true">Patterns</button>
+    <button role="tab" id="t-val" aria-controls="p-val" aria-selected="false" tabindex="-1">Validation</button>
+    <button role="tab" id="t-spl" aria-controls="p-spl" aria-selected="false" tabindex="-1">Splits</button>
+    <button role="tab" id="t-src" aria-controls="p-src" aria-selected="false" tabindex="-1">Data source</button>
+  </div>
+
+  <section role="tabpanel" id="p-pat" aria-labelledby="t-pat" tabindex="0">
+    <div class="toolbar">
+      <div class="segwrap"><span id="splitLbl">Split</span><fieldset class="seg" aria-labelledby="splitLbl" id="splitSet"></fieldset></div>
+      <div class="segwrap"><span id="modeLbl">Colour by</span><fieldset class="seg" aria-labelledby="modeLbl" id="modeSet">
+        <input type="radio" name="mode" id="m-plain" value="plain" checked><label for="m-plain">Plain</label>
+        <input type="radio" name="mode" id="m-degree" value="degree"><label for="m-degree">Vertex degree</label>
+        <input type="radio" name="mode" id="m-component" value="component"><label for="m-component">Component</label>
+        <input type="radio" name="mode" id="m-length" value="edge_length"><label for="m-length">Crease length</label>
+      </fieldset></div>
+      <div class="legend" id="legend" aria-live="polite"></div>
+    </div>
+    <p class="note">Colours show measured quantities only. This dataset has no mountain/valley (fold direction) labels, so creases are never coloured by fold type.</p>
+    <div class="layout">
+      <div>
+        <ul class="tiles" id="tiles" aria-label="Crease patterns"></ul>
+        <div class="pager"><button class="btn btn-ghost" id="prev" type="button"><svg class="icon"><use href="#i-left"/></svg>Previous</button>
+          <span id="pageInfo" aria-live="polite"></span>
+          <button class="btn btn-ghost" id="next" type="button">Next<svg class="icon"><use href="#i-right"/></svg></button></div>
+      </div>
+      <aside class="panel" id="detail" aria-label="Selected pattern" tabindex="0"><div class="empty">Select a pattern to see it larger, with its features and validation result.</div></aside>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="p-val" aria-labelledby="t-val" tabindex="0" hidden></section>
+  <section role="tabpanel" id="p-spl" aria-labelledby="t-spl" tabindex="0" hidden></section>
+
+  <section role="tabpanel" id="p-src" aria-labelledby="t-src" tabindex="0" hidden>
+    <form class="form" id="srcForm" novalidate>
+      <div><h2 style="margin:0 0 var(--sp-1);font-size:var(--fs-3)">Use an HDF5 dataset file</h2>
+        <p class="note" style="margin:0">Point at the downloaded dataset (for example <code>data\dataset.hdf5</code> inside this folder), check it, then build a sample run from it. The run appears in the Run menu when it finishes.</p></div>
+      <div class="field"><label for="h5">HDF5 file path</label>
+        <input type="text" id="h5" autocomplete="off" spellcheck="false" aria-describedby="h5help" placeholder="C:\path\to\dataset.hdf5">
+        <span class="help" id="h5help">The full path to a .hdf5 or .h5 file on this computer.</span></div>
+      <div class="field"><label for="preset">Layout</label>
+        <select id="preset"><option value="eth_grouped">ETH crease-pattern dataset (vertex_coords / edge_lists groups)</option><option value="padded">Padded arrays (vertices / edges)</option></select></div>
+      <div class="actions"><button class="btn btn-ghost" type="button" id="checkBtn">Check file</button><button class="btn btn-ghost" type="button" id="saveBtn">Save path</button></div>
+      <div class="row2">
+        <div class="field"><label for="n">Sample size</label><input type="number" id="n" min="50" max="20000" step="50" value="1000" inputmode="numeric" aria-describedby="nhelp"><span class="help" id="nhelp">50 to 20,000 patterns. About 15 s per 1,000 on the real file.</span></div>
+        <div class="field"><label for="seed">Random seed</label><input type="number" id="seed" min="0" value="42" inputmode="numeric"><span class="help">Same seed, same sample.</span></div>
+      </div>
+      <div class="actions"><button class="btn btn-primary" type="submit" id="buildBtn"><svg class="icon"><use href="#i-db"/></svg>Build sample run</button></div>
+      <div id="srcMsg" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+</main>
+<footer><div class="wrap" id="foot">Origami Crease Pattern Dataset, N. Hochuli &amp; T. Stankovic, ETH Zurich (2025), doi:10.3929/ethz-b-000743348, CC BY 4.0.</div></footer>
+
+<script>
+(() => {
+"use strict";
+const $ = (s) => document.querySelector(s);
+const SVGNS = "http://www.w3.org/2000/svg";
+const PAGE = 24;
+const st = { run: null, info: null, split: "all", mode: "plain", offset: 0, total: 0, items: [], selected: null };
+// Okabe-Ito (colour-blind safe) for components; sequential ramps for degree and length.
+const CATS = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442", "#000000"];
+const VIRIDIS = ["#440154", "#3b528b", "#21918c", "#5ec962", "#fde725"];
+const PLASMA = ["#0d0887", "#7e03a8", "#cc4778", "#f89540", "#f0f921"];
+
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+function icon(id) { const s = document.createElementNS(SVGNS, "svg"); s.setAttribute("class", "icon"); s.setAttribute("aria-hidden", "true"); const u = document.createElementNS(SVGNS, "use"); u.setAttribute("href", "#" + id); s.appendChild(u); return s; }
+function badge(kind, iconId, text) { const b = el("span", "badge " + kind); if (iconId) b.appendChild(icon(iconId)); b.appendChild(document.createTextNode(text)); return b; }
+function fmt(n) { return n == null ? "–" : Number(n).toLocaleString(); }
+function ramp(stops, t) { t = Math.max(0, Math.min(1, t)); const x = t * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(x)), f = x - i;
+  const a = stops[i], b = stops[i + 1], c = k => Math.round(parseInt(a.substr(k, 2), 16) * (1 - f) + parseInt(b.substr(k, 2), 16) * f).toString(16).padStart(2, "0"); return "#" + c(1) + c(3) + c(5); }
+async function api(url, opts) { const r = await fetch(url, opts); let d = null; try { d = await r.json(); } catch (e) {} if (!r.ok) throw new Error(d && d.error ? d.error : "Request failed (" + r.status + ")."); return d; }
+
+/* Theme */
+function theme() { return document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
+function paintTheme() { const d = theme() === "dark"; $("#theme").setAttribute("aria-label", d ? "Switch to light theme" : "Switch to dark theme"); $("#theme use").setAttribute("href", d ? "#i-sun" : "#i-moon"); }
+try { const t = localStorage.getItem("ori-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+paintTheme();
+$("#theme").addEventListener("click", () => { const n = theme() === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = n; try { localStorage.setItem("ori-theme", n); } catch (e) {} paintTheme(); });
+
+/* Tabs (WAI-ARIA pattern: arrow keys move between tabs) */
+const tabs = [...document.querySelectorAll("[role=tab]")];
+function selectTab(t, focus) { tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $("#" + x.getAttribute("aria-controls")).hidden = !on; }); if (focus) t.focus(); }
+tabs.forEach((t, i) => { t.addEventListener("click", () => selectTab(t)); t.addEventListener("keydown", e => {
+  const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); selectTab(tabs[(i + k + tabs.length) % tabs.length], true); }
+  if (e.key === "Home") { e.preventDefault(); selectTab(tabs[0], true); } if (e.key === "End") { e.preventDefault(); selectTab(tabs[tabs.length - 1], true); } }); });
+
+/* Drawing */
+function draw(p, size, big) {
+  const svg = document.createElementNS(SVGNS, "svg"); svg.setAttribute("viewBox", "0 0 100 100"); svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", p.drawable ? "Crease pattern " + p.idx + ": " + p.vertices.length + " vertices, " + p.edges.length + " creases" : "Pattern " + p.idx + " cannot be drawn");
+  if (!p.drawable) { const t = document.createElementNS(SVGNS, "text"); t.setAttribute("x", 50); t.setAttribute("y", 52); t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", 8); t.setAttribute("fill", "currentColor"); t.textContent = "cannot be drawn"; svg.appendChild(t); return svg; }
+  const xs = p.vertices.map(v => v[0]), ys = p.vertices.map(v => v[1]);
+  const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
+  const s = 88 / Math.max(maxx - minx, maxy - miny || 1e-9), ox = 50 - s * (minx + maxx) / 2, oy = 50 + s * (miny + maxy) / 2;
+  const X = v => ox + s * v[0], Y = v => oy - s * v[1]; // y up, like matplotlib
+  const cs = getComputedStyle(document.documentElement); const ink = cs.getPropertyValue("--crease").trim();
+  const g = document.createElementNS(SVGNS, "g"); const lw = big ? 0.7 : 1.1;
+  p.edges.forEach(([a, b], k) => { const l = document.createElementNS(SVGNS, "line"); const A = p.vertices[a], B = p.vertices[b];
+    l.setAttribute("x1", X(A).toFixed(2)); l.setAttribute("y1", Y(A).toFixed(2)); l.setAttribute("x2", X(B).toFixed(2)); l.setAttribute("y2", Y(B).toFixed(2));
+    let c = ink; if (st.mode === "component") c = CATS[p.component[k] % CATS.length]; else if (st.mode === "edge_length") c = ramp(VIRIDIS, p.length[k]);
+    l.setAttribute("stroke", c); l.setAttribute("stroke-width", st.mode === "plain" || st.mode === "degree" ? lw : lw * 1.6); l.setAttribute("stroke-linecap", "round"); g.appendChild(l); });
+  const maxDeg = Math.max(6, ...p.degree);
+  p.vertices.forEach((v, i) => { const c = document.createElementNS(SVGNS, "circle"); c.setAttribute("cx", X(v).toFixed(2)); c.setAttribute("cy", Y(v).toFixed(2));
+    c.setAttribute("r", st.mode === "degree" ? (big ? 2.2 : 2.6) : (big ? 1.1 : 1.4)); c.setAttribute("fill", st.mode === "degree" ? ramp(PLASMA, p.degree[i] / maxDeg) : ink);
+    if (big) { const t = document.createElementNS(SVGNS, "title"); t.textContent = "Vertex " + i + ", degree " + p.degree[i]; c.appendChild(t); } g.appendChild(c); });
+  svg.appendChild(g); return svg;
+}
+function legend() {
+  const L = $("#legend"); L.textContent = "";
+  const grad = (stops, lo, hi, what) => { const r = el("span", "ramp"); r.style.background = "linear-gradient(90deg," + stops.join(",") + ")"; r.setAttribute("aria-hidden", "true"); L.append(el("span", null, lo), r, el("span", null, hi + " (" + what + ")")); };
+  if (st.mode === "plain") L.appendChild(el("span", null, "Creases and vertices in one colour, as in the source data."));
+  if (st.mode === "degree") grad(PLASMA, "0", "6+", "creases meeting at a vertex");
+  if (st.mode === "edge_length") grad(VIRIDIS, "short", "longest", "crease length, relative within each pattern");
+  if (st.mode === "component") { L.appendChild(el("span", null, "Connected groups of creases:")); CATS.slice(0, 4).forEach((c, i) => { const s = el("span", "swatch"); const sw = el("i"); sw.style.background = c; s.append(sw, document.createTextNode(String(i + 1))); L.appendChild(s); }); L.appendChild(el("span", null, "… (one colour means fully connected)")); }
+}
+
+/* Runs */
+async function loadRuns(selectId) {
+  const sel = $("#runSel");
+  try {
+    const runs = await api("/api/runs"); sel.textContent = "";
+    if (!runs.length) { sel.appendChild(el("option", null, "No runs found")); sel.disabled = true; showNoRuns(); return; }
+    sel.disabled = false;
+    runs.forEach(r => { const o = el("option", null, (r.synthetic ? "Synthetic: " : "Real: ") + r.id.split("/").pop() + " (" + fmt(r.kept) + " patterns)"); o.value = r.id; sel.appendChild(o); });
+    sel.value = selectId && runs.some(r => r.id === selectId) ? selectId : runs[0].id; await openRun(sel.value);
+  } catch (e) { sel.textContent = ""; sel.appendChild(el("option", null, "Not connected")); $("#banner").textContent = "The explorer is not running. Start it again with run.bat (Windows) or run.command (Mac), then reload this page."; }
+}
+function showNoRuns() { const b = $("#banner"); b.className = "banner"; b.textContent = "No pipeline runs yet. Open Data source to build one from your HDF5 file."; selectTab(tabs[3]); }
+$("#runSel").addEventListener("change", e => openRun(e.target.value));
+
+async function openRun(id) {
+  st.run = id; st.offset = 0; st.selected = null; st.split = "all";
+  try { st.info = await api("/api/run?id=" + encodeURIComponent(id)); } catch (e) { $("#banner").textContent = e.message; return; }
+  const i = st.info, b = $("#banner"); b.textContent = ""; b.className = "banner" + (i.synthetic ? " synth" : "");
+  b.appendChild(icon(i.synthetic ? "i-alert" : "i-db")); const d = el("div");
+  if (i.synthetic) d.append(el("b", null, "Synthetic data: jittered grid graphs, not origami"), el("p", null, "Made by the test generator with injected faults so validation can be demonstrated. Nothing here describes the real dataset."));
+  else d.append(el("b", null, "Real data: random sample of " + fmt(i.sampled) + " from " + fmt(i.total_in_source) + " patterns"), el("p", null, "Source: " + i.source + ", seed " + i.seed + ". Results describe this sample only, not the whole dataset."));
+  b.appendChild(d);
+  $("#foot").textContent = i.licence || $("#foot").textContent;
+  const set = $("#splitSet"); set.textContent = "";
+  ["all", ...Object.keys(i.split_counts)].forEach(s => { const id = "s-" + s; const inp = el("input"); inp.type = "radio"; inp.name = "split"; inp.id = id; inp.value = s; inp.checked = s === "all";
+    const lb = el("label", null, s === "all" ? "All" : s); lb.htmlFor = id; inp.addEventListener("change", () => { st.split = s; st.offset = 0; loadPage(); }); set.append(inp, lb); });
+  $("#detail").textContent = ""; $("#detail").appendChild(el("div", "empty", "Select a pattern to see it larger, with its features and validation result."));
+  renderValidation(); renderSplits(); loadPage();
+}
+
+async function loadPage() {
+  const ul = $("#tiles"); ul.setAttribute("aria-busy", "true"); ul.textContent = "";
+  for (let k = 0; k < 12; k++) { const li = el("li"); const sk = el("div", "skel"); sk.style.aspectRatio = "1"; li.appendChild(sk); ul.appendChild(li); }
+  try {
+    const d = await api(`/api/patterns?id=${encodeURIComponent(st.run)}&split=${st.split}&offset=${st.offset}&limit=${PAGE}`);
+    st.total = d.total; st.items = d.items; renderTiles();
+  } catch (e) { ul.textContent = ""; ul.appendChild(el("li", "empty", e.message)); }
+  finally { ul.removeAttribute("aria-busy"); }
+}
+function renderTiles() {
+  const ul = $("#tiles"); ul.textContent = "";
+  if (!st.items.length) ul.appendChild(el("li", "empty", "No patterns in this split."));
+  st.items.forEach(p => { const li = el("li"); const b = el("button", "tile"); b.type = "button"; b.setAttribute("aria-pressed", st.selected === p.pos);
+    b.appendChild(draw(p, 132, false)); const cap = el("span", "cap"); cap.append(el("span", null, "#" + p.idx), el("span", null, p.split)); b.appendChild(cap);
+    b.addEventListener("click", () => openPattern(p.pos)); li.appendChild(b); ul.appendChild(li); });
+  const end = Math.min(st.offset + PAGE, st.total);
+  $("#pageInfo").textContent = st.total ? `${fmt(st.offset + 1)}–${fmt(end)} of ${fmt(st.total)}` : "0 patterns";
+  $("#prev").disabled = st.offset <= 0; $("#next").disabled = end >= st.total; legend();
+}
+$("#prev").addEventListener("click", () => { st.offset = Math.max(0, st.offset - PAGE); loadPage(); });
+$("#next").addEventListener("click", () => { st.offset += PAGE; loadPage(); });
+document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener("change", () => { st.mode = r.value; renderTiles(); if (st.detail) renderDetail(st.detail); }));
+
+async function openPattern(pos) {
+  st.selected = pos; document.querySelectorAll(".tile").forEach((t, i) => t.setAttribute("aria-pressed", st.items[i] && st.items[i].pos === pos));
+  const panel = $("#detail"); panel.setAttribute("aria-busy", "true");
+  try { st.detail = await api(`/api/pattern?id=${encodeURIComponent(st.run)}&pos=${pos}`); renderDetail(st.detail);
+    if (innerWidth < 1024) panel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+  catch (e) { panel.textContent = ""; panel.appendChild(el("div", "msg err", e.message)); }
+  finally { panel.removeAttribute("aria-busy"); }
+}
+function codeMeaning(code) { const all = (st.info.issues || []).find(x => x.code === code); return all ? all.meaning : ""; }
+function renderDetail(p) {
+  const panel = $("#detail"); panel.textContent = ""; panel.appendChild(el("h2", null, "Pattern #" + p.idx));
+  const big = draw(p, 360, true); big.setAttribute("class", "big"); panel.appendChild(big);
+  const dl = el("dl", "kv"); const add = (k, v) => dl.append(el("dt", null, k), el("dd", null, v));
+  add("Split", p.split); add("Structure group", p.group.slice(0, 12) + "… (" + fmt(p.group_size) + " in this run)");
+  if (p.drawable) { add("Vertices", String(p.vertices.length)); add("Creases", String(p.edges.length)); add("Connected parts", String(p.n_components)); }
+  panel.appendChild(dl);
+  panel.appendChild(el("h3", null, "Validation"));
+  const v = el("div"); if (!p.errors.length && !p.warnings.length) v.appendChild(badge("ok", "i-check", "Passed all checks"));
+  p.errors.forEach(c => v.appendChild(badge("err", "i-x", "Error: " + c))); p.warnings.forEach(c => v.appendChild(badge("warn", "i-alert", "Warning: " + c)));
+  panel.appendChild(v); [...p.errors, ...p.warnings].forEach(c => { const m = codeMeaning(c); if (m) panel.appendChild(el("p", "note", c + ": " + m)); });
+  if (p.duplicates.length) { panel.appendChild(el("h3", null, "Duplicates and equivalents")); const ul = el("ul", "note");
+    p.duplicates.slice(0, 8).forEach(d => ul.appendChild(el("li", null, `#${d.source_index} ${d.type.replace(/_/g, " ")} of #${d.related_to} (${d.action.replace(/_/g, " ")})`)));
+    if (p.duplicates.length > 8) ul.appendChild(el("li", null, "and " + (p.duplicates.length - 8) + " more")); panel.appendChild(ul); }
+  if (p.features.length) { panel.appendChild(el("h3", null, "Features (" + p.features.length + ")")); const w = el("div", "tablewrap"); const t = el("table", "feat"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Feature values");
+    const cap = el("caption", "sr", "Feature values for pattern " + p.idx); t.appendChild(cap); const th = el("tr"); th.append(el("th", null, "Feature"), el("th", "num", "Value")); const thead = el("thead"); thead.appendChild(th); t.appendChild(thead);
+    const tb = el("tbody"); p.features.forEach(f => { const tr = el("tr"); const n = el("td", null, f.name); if (f.definition) n.title = f.definition; tr.append(n, el("td", "num", Number.isInteger(f.value) ? String(f.value) : f.value.toFixed(4))); tb.appendChild(tr); });
+    t.appendChild(tb); w.appendChild(t); panel.appendChild(w); }
+}
+
+/* Validation tab */
+function statGrid(items) { const g = el("div", "stats"); items.forEach(([v, l]) => { const s = el("div", "stat"); s.append(el("b", null, fmt(v)), el("span", null, l)); g.appendChild(s); }); return g; }
+function table(cols, rows, caption) { const w = el("div", "tablewrap"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", caption || "Table"); const t = el("table"); if (caption) t.appendChild(el("caption", "sr", caption));
+  const h = el("tr"); cols.forEach(c => h.appendChild(el("th", c.num ? "num" : null, c.label))); const th = el("thead"); th.appendChild(h); t.appendChild(th);
+  const tb = el("tbody"); rows.forEach(r => { const tr = el("tr"); cols.forEach((c, i) => { const v = r[i]; const td = el("td", c.num ? "num" : null); if (v instanceof Node) td.appendChild(v); else td.textContent = c.num ? fmt(v) : String(v); tr.appendChild(td); }); tb.appendChild(tr); });
+  t.appendChild(tb); w.appendChild(t); return w; }
+function block(title) { const s = el("section", "block"); s.appendChild(el("h2", null, title)); return s; }
+function renderValidation() {
+  const i = st.info, P = $("#p-val"); P.textContent = "";
+  P.appendChild(statGrid([[i.sampled, "sampled"], [i.kept, "kept"], [i.excluded_invalid, "excluded as invalid"], [i.excluded_duplicate, "excluded as duplicates"], [i.render_checked, "render-checked (" + fmt(i.render_failed) + " failed)"]]));
+  const iss = block("Validation issues"); if (!i.issues.length) iss.appendChild(el("p", "note", "No record in this run raised an error or a warning."));
+  else iss.appendChild(table([{ label: "Check" }, { label: "Severity" }, { label: "Meaning" }, { label: "Records", num: true }], i.issues.map(x => [x.code, x.severity === "error" ? badge("err", "i-x", "Error") : badge("warn", "i-alert", "Warning"), x.meaning, x.count]), "Validation issues")); P.appendChild(iss);
+  const ex = block("Excluded records"); if (!i.exclusions_total) ex.appendChild(el("p", "note", "Nothing was excluded from this run."));
+  else { ex.appendChild(table([{ label: "Reason" }, { label: "Records", num: true }], Object.entries(i.exclusion_reasons), "Exclusions by reason"));
+    const det = el("details"); det.appendChild(el("summary", null, `Show the ${Math.min(200, i.exclusions_total)} of ${fmt(i.exclusions_total)} excluded records by source index`)); det.appendChild(table([{ label: "Source index" }, { label: "Reason" }], i.exclusions.map(r => [r.source_index, r.reason.replace(/;/g, " + ")]), "Excluded records")); ex.appendChild(det); }
+  P.appendChild(ex);
+  const du = block("Duplicates and structural equivalents"); const dc = Object.entries(i.duplicate_counts || {});
+  du.appendChild(dc.length ? table([{ label: "Type" }, { label: "Records", num: true }], dc.map(([k, v]) => [k.replace(/_/g, " "), v]), "Duplicate counts") : el("p", "note", "No duplicates found."));
+  const g = i.grouping || {}; if (g.isomorphism_classes != null) du.appendChild(el("p", "note", `${fmt(g.isomorphism_classes)} structure groups (isomorphism classes); ${fmt(g.wl_collisions_resolved || 0)} WL-hash collisions separated by the VF2 check.`));
+  P.appendChild(du);
+  const imgs = i.images.filter(n => /^(excluded|duplicates|wl_collision)\.png$/.test(n));
+  if (imgs.length) { const f = block("Examples"); const grid = el("div", "figs"); const caps = { "excluded.png": "Examples of excluded (invalid) records", "duplicates.png": "Examples of duplicate pairs", "wl_collision.png": "Patterns with the same WL hash that are not isomorphic" };
+    imgs.forEach(n => { const fig = el("figure"); const img = el("img"); img.src = `/api/image?id=${encodeURIComponent(st.run)}&name=${n}`; img.alt = caps[n]; img.width = 800; img.height = 600; fig.append(img, el("figcaption", null, caps[n])); grid.appendChild(fig); }); f.appendChild(grid); P.appendChild(f); }
+}
+
+/* Splits tab */
+function renderSplits() {
+  const i = st.info, r = i.split_report || {}, P = $("#p-spl"); P.textContent = "";
+  const leak = el("div", "msg " + (r.leakage_free ? "ok" : "err")); leak.append(r.leakage_free ? "No leakage: every structure group sits in exactly one split, and no raw or exact geometric hash appears in two splits." : "Leakage found: " + (r.leaked_groups || []).length + " group(s) appear in more than one split."); P.appendChild(leak);
+  const s = block("Split sizes"); const rows = Object.keys(i.split_counts).map(k => { const bar = el("div", "bar"); const f = el("i"); f.style.width = Math.round(100 * (r.achieved_fractions || {})[k]) + "%"; bar.appendChild(f); bar.setAttribute("aria-hidden", "true");
+    return [k, i.split_counts[k], (i.groups_per_split || {})[k], ((r.target_fractions || {})[k] * 100).toFixed(0) + "%", ((r.achieved_fractions || {})[k] * 100).toFixed(1) + "%", bar]; });
+  s.appendChild(table([{ label: "Split" }, { label: "Patterns", num: true }, { label: "Structure groups", num: true }, { label: "Target" }, { label: "Achieved" }, { label: "Share" }], rows, "Split sizes")); P.appendChild(s);
+  const o = block("Grouping"); const nv = i.n_vertices || {};
+  o.appendChild(statGrid([[r.n_groups, "structure groups"], [r.largest_group_size, "patterns in the largest group"], [nv.min, "fewest vertices"], [nv.max, "most vertices"]]));
+  o.appendChild(el("p", "note", "Splits keep whole structure groups together, so a model is never tested on a pattern whose graph it saw in training. Mean vertices per pattern: " + (nv.mean != null ? nv.mean.toFixed(1) : "–") + "."));
+  (r.warnings || []).forEach(w => o.appendChild(el("p", "msg info", w))); P.appendChild(o);
+}
+
+/* Data source tab */
+const h5 = $("#h5"), msg = $("#srcMsg");
+function say(kind, text) { msg.textContent = ""; if (text) { const m = el("div", "msg " + kind, text); msg.appendChild(m); } }
+function checkPath() { const v = h5.value.trim(); const bad = !v ? "Enter the path to your .hdf5 file." : !/\.(hdf5|h5)"?$/i.test(v) ? "The path should end in .hdf5 or .h5." : "";
+  h5.setAttribute("aria-invalid", bad ? "true" : "false"); $("#h5help").textContent = bad || "The full path to a .hdf5 or .h5 file on this computer."; $("#h5help").classList.toggle("bad", !!bad); return !bad; }
+h5.addEventListener("blur", () => { if (h5.value) checkPath(); });
+const body = () => JSON.stringify({ h5_path: h5.value.trim(), preset: $("#preset").value, n: Number($("#n").value), seed: Number($("#seed").value) });
+const post = (u) => api(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: body() });
+$("#checkBtn").addEventListener("click", async () => { if (!checkPath()) return h5.focus(); say("info", "Checking the file…"); try { const d = await post("/api/check"); say("ok", `File looks right: ${fmt(d.records)} patterns, ${d.size_gb} GB.`); } catch (e) { say("err", e.message); } });
+$("#saveBtn").addEventListener("click", async () => { if (!checkPath()) return h5.focus(); try { await post("/api/settings"); say("ok", "Path saved. It will be filled in next time."); } catch (e) { say("err", e.message); } });
+$("#srcForm").addEventListener("submit", async (e) => { e.preventDefault(); if (!checkPath()) return h5.focus();
+  const n = Number($("#n").value); if (!(n >= 50 && n <= 20000)) { say("err", "Choose a sample size between 50 and 20,000."); return $("#n").focus(); }
+  $("#buildBtn").disabled = true; say("info", "Checking the file and starting the build…");
+  try { await post("/api/build"); pollJob(); } catch (err) { say("err", err.message); $("#buildBtn").disabled = false; } });
+async function pollJob() {
+  try { const j = await api("/api/job");
+    if (j.state === "running") { say("info", `Building ${j.run.split("/").pop()} (${fmt(j.n)} patterns), ${Math.round(Date.now() / 1000 - j.started)} s so far. You can keep browsing.`); setTimeout(pollJob, 2000); return; }
+    $("#buildBtn").disabled = false;
+    if (j.state === "done") { say("ok", `Finished ${j.run.split("/").pop()} in ${Math.round(j.finished - j.started)} s. It is now selected in the Run menu.`); await loadRuns(j.run); }
+    if (j.state === "failed") say("err", "The build failed: " + j.error);
+  } catch (e) { say("err", "Lost contact with the explorer: " + e.message); $("#buildBtn").disabled = false; }
+}
+(async () => { try { const s = await api("/api/settings"); h5.value = s.h5_path || ""; $("#preset").value = s.preset || "eth_grouped"; const j = await api("/api/job"); if (j.state === "running") { $("#buildBtn").disabled = true; pollJob(); } } catch (e) {} })();
+
+loadRuns();
+})();
+</script></body></html>

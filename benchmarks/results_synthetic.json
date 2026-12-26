@@ -1,0 +1,92 @@
+{
+  "DATA": "SYNTHETIC - not the real ETH dataset; timings are machine-specific",
+  "software": {
+    "origami": "0.2.0",
+    "python": "3.10.0",
+    "numpy": "2.2.6",
+    "h5py": "3.16.0",
+    "matplotlib": "3.10.9",
+    "networkx": "3.4.2",
+    "platform": "Windows-10-10.0.19045-SP0"
+  },
+  "args": {
+    "records": 100000,
+    "n": 2000,
+    "seed": 0,
+    "chunks": [
+      256,
+      2048,
+      16384
+    ],
+    "out": "benchmarks"
+  },
+  "write_synthetic_file_s": 17.73,
+  "synthetic_file_bytes": 136160584,
+  "bytes_per_record_padded_float64": 1361.6,
+  "sample_10k_of_8M_indices_s": 0.0011,
+  "stage1_rows_touched_for_10k_of_8M": {
+    "256": 2189056,
+    "2048": 7364608,
+    "16384": 8000000
+  },
+  "current_rows_touched_for_10k_of_8M": "<= 10000 per dataset when sparse (point selection)",
+  "read_comparison": [
+    {
+      "chunk": 256,
+      "stage1_rows_read": 99840,
+      "stage1_s": 0.577,
+      "current_rows_read": 2000,
+      "current_s": 1.013
+    },
+    {
+      "chunk": 2048,
+      "stage1_rows_read": 100000,
+      "stage1_s": 0.48,
+      "current_rows_read": 2000,
+      "current_s": 0.999
+    },
+    {
+      "chunk": 16384,
+      "stage1_rows_read": 100000,
+      "stage1_s": 0.487,
+      "current_rows_read": 2000,
+      "current_s": 1.159
+    }
+  ],
+  "pipeline_wall_s": 23.22,
+  "pipeline_ms_per_sampled_pattern": {
+    "features": 2.261,
+    "hash": 0.228,
+    "read": 0.701,
+    "render_check": 5.703,
+    "sampling": 0.0,
+    "split": 0.007,
+    "structural_grouping": 1.145,
+    "validate": 1.397,
+    "write": 0.011,
+    "previews": 0.0
+  },
+  "render_check_ms_per_checked_pattern": 57.03,
+  "output_bytes": {
+    "audit.json": 4034,
+    "config.json": 617,
+    "duplicates.csv": 77977,
+    "exclusions.csv": 2386,
+    "features.npz": 263485,
+    "features_preview.csv": 21792,
+    "features_schema.json": 13352,
+    "patterns.h5": 706600,
+    "sample_indices.npy": 16128,
+    "subset.npz": 121845,
+    "validation.csv": 30486
+  },
+  "patterns_h5_bytes_per_kept": 369.6,
+  "grouping": {
+    "group_by": "structure",
+    "verified_isomorphism": true,
+    "isomorphism_classes": 337,
+    "vf2_calls": 1575,
+    "wl_collisions_resolved": 0
+  },
+  "peak_rss_mb": 209.2
+}

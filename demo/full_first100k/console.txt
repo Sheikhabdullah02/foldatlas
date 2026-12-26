@@ -1,0 +1,35 @@
+2026-12-10 23:03:35,561 shard 0 (0-20000) done in 232.9s
+2026-12-10 23:08:47,746 shard 1 (20000-40000) done in 312.2s
+{
+  "shards_done": 2,
+  "shards_total": 5,
+  "records_done": 40000,
+  "seconds_total": 544.3,
+  "complete": false
+}
+2026-12-10 23:13:08,067 shard 2 (40000-60000) done in 259.1s
+2026-12-10 23:16:55,154 shard 3 (60000-80000) done in 227.1s
+2026-12-10 23:20:34,933 shard 4 (80000-100000) done in 219.8s
+{
+  "shards_done": 5,
+  "shards_total": 5,
+  "records_done": 100000,
+  "seconds_total": 1248.2,
+  "complete": true
+}
+{
+  "records": 100000,
+  "status_counts": {
+    "kept": 100000,
+    "excluded_invalid": 0,
+    "excluded_duplicate": 0
+  },
+  "duplicate_counts": {
+    "exact_geometric": 0,
+    "translation_scale_geometric": 0,
+    "rotation_reflection_geometric": 0,
+    "near_geometric": 0
+  },
+  "isomorphism_classes": 15860,
+  "processing_seconds": 1248.2
+}
