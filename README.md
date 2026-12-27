@@ -1,4 +1,4 @@
-# Foldatlas
+# Foldatlas: an origami crease pattern dataset pipeline
 
 Turns a file of 8 million origami crease patterns into clean, reproducible data for machine learning, with an explorer for looking at every pattern.
 
